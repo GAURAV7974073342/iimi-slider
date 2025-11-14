@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IIM Indore Slider</title>
+
+<style>
+body, html {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+  font-family: Arial, sans-serif;
+}
+
+#jq-slider {
+  width: 100%;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.jq-slide {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+.jq-slide.active {
+  display: block;
+}
+
+.jq-slide img,
+.jq-slide video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* arrows */
+.jq-prev, .jq-next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.5);
+  color: white;
+  padding: 12px;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 20;
+  font-size: 32px;
+  user-select: none;
+}
+.jq-prev { left: 15px; }
+.jq-next { right: 15px; }
+
+/* dots */
+#jq-dots {
+  text-align: center;
+  position: absolute;
+  bottom: 20px;
+  width: 100%;
+  z-index: 30;
+}
+#jq-dots span {
+  height: 12px;
+  width: 12px;
+  background: #ccc;
+  display: inline-block;
+  border-radius: 50%;
+  margin: 3px;
+  cursor: pointer;
+}
+#jq-dots span.active-dot {
+  background: white;
+}
+</style>
+</head>
+
+<body>
+
+<div id="jq-slider">
+
+  <div class="jq-slide active">
+    <img src="https://iimidr.ac.in/wp-content/uploads/2025/09/main-building-intr.jpg">
+  </div>
+
+  <div class="jq-slide">
+    <video muted playsinline>
+      <source src="https://iimidr.ac.in/wp-content/uploads/2025/08/IIM-Indore.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <div class="jq-slide">
+    <img src="https://iimidr.ac.in/wp-content/uploads/2025/09/iimi-slide2-intr.jpg">
+  </div>
+
+  <div class="jq-slide">
+    <video muted playsinline>
+      <source src="https://iimidr.ac.in/wp-content/uploads/2025/09/IIMI.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <div class="jq-slide">
+    <img src="https://iimidr.ac.in/wp-content/uploads/2025/09/iimi-intr.jpg">
+  </div>
+
+  <div class="jq-slide">
+    <img src="https://iimidr.ac.in/wp-content/uploads/2025/09/Sound-Garden-intr.jpg">
+  </div>
+
+  <!-- arrows -->
+  <span class="jq-prev">&#10094;</span>
+  <span class="jq-next">&#10095;</span>
+
+  <!-- dots -->
+  <div id="jq-dots"></div>
+</div>
+
+<!-- jQuery (embedded mini version so Google Sites cannot block it) -->
+<script>
+/* very tiny jQuery clone to support $, click, eq, etc. */
+window.$ = function(selector){
+  const elements = document.querySelectorAll(selector);
+  return {
+    elements: elements,
+    click: function(cb){ elements.forEach(e => e.addEventListener("click", cb)); },
+    eq: function(i){ return { element: elements[i] }; },
+    addClass: function(cls){ elements.forEach(e => e.classList.add(cls)); },
+    removeClass: function(cls){ elements.forEach(e => e.classList.remove(cls)); },
+    html: function(h){ elements.forEach(e => e.innerHTML = h); },
+    append: function(h){ elements.forEach(e => e.insertAdjacentHTML("beforeend", h)); },
+    on: function(event, sel, cb){
+      elements.forEach(p => p.addEventListener(event, e => {
+        if(e.target.matches(sel)) cb.call(e.target, e);
+      }));
+    }
+  };
+};
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+  let current = 0;
+  const slides = document.querySelectorAll(".jq-slide");
+  const total = slides.length;
+  let timer;
+
+  // Create dots
+  const dots = document.getElementById("jq-dots");
+  for (let i = 0; i < total; i++) {
+    dots.innerHTML += `<span data-i="${i}"></span>`;
+  }
+
+  function showSlide(i) {
+    clearTimeout(timer);
+
+    slides.forEach(s => s.classList.remove("active"));
+    slides[i].classList.add("active");
+
+    // update dots
+    document.querySelectorAll("#jq-dots span")
+      .forEach((d, idx) => d.classList.toggle("active-dot", idx === i));
+
+    // stop videos
+    slides.forEach(sl => {
+      const v = sl.querySelector("video");
+      if (v) { v.pause(); v.currentTime = 0; }
+    });
+
+    const video = slides[i].querySelector("video");
+
+    if (video) {
+      video.play();
+      video.onended = nextSlide;
+    } else {
+      timer = setTimeout(nextSlide, 7000);
+    }
+
+    current = i;
+  }
+
+  function nextSlide() { showSlide((current + 1) % total); }
+  function prevSlide() { showSlide((current - 1 + total) % total); }
+
+  document.querySelector(".jq-next").addEventListener("click", nextSlide);
+  document.querySelector(".jq-prev").addEventListener("click", prevSlide);
+
+  document.querySelectorAll("#jq-dots span").forEach(dot =>
+    dot.addEventListener("click", () => showSlide(dot.dataset.i))
+  );
+
+  showSlide(0);
+});
+</script>
+
+</body>
+</html>
